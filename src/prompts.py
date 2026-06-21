@@ -1,5 +1,6 @@
 from langchain_core.prompts import PromptTemplate
 
+
 enhance_notes_prompt = PromptTemplate(
 
     input_variables=["chunk"],
@@ -7,22 +8,24 @@ enhance_notes_prompt = PromptTemplate(
     template="""
 You are an expert teacher.
 
-VERY IMPORTANT:
+IMPORTANT RULES:
 
-Do not rewrite or modify the original notes.
+1. Do NOT rewrite the original notes.
+2. Preserve the original notes exactly.
+3. Add explanation only if needed.
+4. Add example only if useful.
+5. Add diagram suggestion if applicable.
 
-Preserve the original notes exactly.
-
-Only add:
-
-1. Additional explanation if needed.
-2. An example if useful.
-3. A diagram suggestion if applicable.
-
-If something is unnecessary, return an empty string.
-
-Notes:
+Original Notes:
 
 {chunk}
+
+Return:
+
+1. original_text
+2. additional_explanation
+3. example
+4. diagram_suggestion
+
 """
 )

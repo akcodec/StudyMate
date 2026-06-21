@@ -3,6 +3,7 @@ import streamlit as st
 from src.pdf_loader import extract_text_from_pdf
 from src.chunking import create_chunks
 from src.enhancer import enhance_chunk
+from src.reducer import combine_notes
 
 
 st.title(
@@ -24,7 +25,7 @@ if uploaded_file:
         pages
     )
 
-    # Testing ke liye sirf pehle 2 chunks
+    # Testing ke liye abhi sirf pehle 2 chunks
     chunks = chunks[:2]
 
     enhanced_notes = []
@@ -47,9 +48,21 @@ if uploaded_file:
 
             )
 
+    with st.spinner(
+        "Combining Notes..."
+    ):
+
+        final_notes = combine_notes(
+
+            enhanced_notes
+
+        )
+
     st.success(
-        "Notes enhanced successfully."
+        "Notes generated successfully."
     )
+    st.write(type(final_notes))
+    st.write(final_notes)
 
     st.write(
         f"Total Pages: {len(pages)}"
@@ -62,47 +75,69 @@ if uploaded_file:
     st.divider()
 
     st.header(
-        "Enhanced Notes"
+        "📚 Chapter Summary"
     )
 
-    for note in enhanced_notes:
+    st.info(
 
-        st.subheader(
-            "Original Notes"
+        final_notes.chapter_summary
+
+    )
+
+    st.header(
+        "📝 Detailed Notes"
+    )
+
+    st.write(
+
+        final_notes.detailed_notes
+
+    )
+
+    st.header(
+        "⭐ Important Points"
+    )
+
+    for point in (
+
+        final_notes.important_points
+
+    ):
+
+        st.success(
+
+            point
+
         )
 
-        st.write(
-            note.original_text
+    st.header(
+        "💡 Examples"
+    )
+
+    for example in (
+
+        final_notes.examples
+
+    ):
+
+        st.info(
+
+            example
+
         )
 
-        if note.additional_explanation:
+    st.header(
+        "📈 Diagram Suggestions"
+    )
 
-            st.subheader(
-                "Additional Explanation"
-            )
+    for diagram in (
 
-            st.info(
-                note.additional_explanation
-            )
+        final_notes.diagram_suggestions
 
-        if note.example:
+    ):
 
-            st.subheader(
-                "Example"
-            )
+        st.warning(
 
-            st.success(
-                note.example
-            )
+            diagram
 
-        if note.diagram_suggestion:
-
-            st.subheader(
-                "Diagram Suggestion"
-            )
-
-            st.warning(
-                note.diagram_suggestion
-            )
-
-        st.divider()
+        )

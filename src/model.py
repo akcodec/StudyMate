@@ -21,3 +21,21 @@ class EnhancedChunk(BaseModel):
     example: str = ""
 
     diagram_suggestion: str = ""
+
+class FinalEnhancedNotes(BaseModel):
+
+    chapter_summary: str = ""
+
+    detailed_notes: str = ""
+
+    important_points: list[str] = Field(
+        default_factory=list
+    )
+
+    examples: list[str] = Field(
+        default_factory=list
+    )
+
+    diagram_suggestions: list[str] = Field(
+        default_factory=list
+    )

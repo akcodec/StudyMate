@@ -29,3 +29,46 @@ Return:
 
 """
 )
+
+combine_notes_prompt = PromptTemplate(
+
+    input_variables=["notes"],
+
+    template="""
+You are an expert teacher.
+
+You are given enhanced notes generated from different chunks.
+
+Combine them into one final well-structured note.
+
+Enhanced Notes:
+
+{notes}
+
+IMPORTANT:
+
+You MUST ALWAYS return ALL of the following fields.
+
+Even if no information is available, return empty strings or empty lists.
+
+Return exactly:
+
+chapter_summary: string
+
+detailed_notes: string
+
+important_points: list[string]
+
+examples: list[string]
+
+diagram_suggestions: list[string]
+
+Return:
+
+1. chapter_summary
+2. detailed_notes
+3. important_points
+4. examples
+5. diagram_suggestions
+"""
+)

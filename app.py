@@ -5,19 +5,12 @@ from src.pdf_loader import extract_text_from_pdf
 from src.chunking import create_chunks
 from src.enhancer import enhance_chunk
 from src.reducer import combine_notes
-
+from src.session_manager import (initialize_session,save_notes,clear_session)
+from src.retriever import create_vector_store
 
 # -----------------------------
 # Session State
 # -----------------------------
-
-if "enhanced_notes" not in st.session_state:
-
-    st.session_state.enhanced_notes = None
-
-if "final_notes" not in st.session_state:
-
-    st.session_state.final_notes = None
 
 
 st.set_page_config(
@@ -25,6 +18,8 @@ st.set_page_config(
     page_icon="📚",
     layout="wide"
 )
+
+initialize_session()
 
 st.title(
     "📚 StudyMate AI"
@@ -85,18 +80,30 @@ if uploaded_file and generate_button:
             enhanced_notes
 
         )
+    with st.spinner(
+        "Creating Vector Store..."
+    ):
+
+        vector_store = create_vector_store(
+            chunks
+        )
+    st.write(
+    "✅ Vector Store Created Successfully"
+    )
 
     # Save in session state
 
-    st.session_state.enhanced_notes = (
+    save_notes(
 
-        enhanced_notes
+        pages=pages,
 
-    )
+        chunks=chunks,
 
-    st.session_state.final_notes = (
+        enhanced_notes=enhanced_notes,
 
-        final_notes
+        final_notes=final_notes,
+
+        vector_store=vector_store
 
     )
 
@@ -171,6 +178,39 @@ if st.session_state.final_notes:
             point
 
         )
+    # -----------------------------
+    # Download Notes
+    # -----------------------------
+
+    txt_content = f"""
+    CHAPTER SUMMARY
+
+    {final_notes.chapter_summary}
+
+
+    DETAILED NOTES
+
+    {final_notes.detailed_notes}
+
+
+    IMPORTANT POINTS
+    """
+
+    for point in final_notes.important_points:
+
+        txt_content += f"\n• {point}"
+
+    st.download_button(
+
+        label="📥 Download Notes (.txt)",
+
+        data=txt_content,
+
+        file_name="studymate_notes.txt",
+
+        mime="text/plain"
+
+    )
 
     st.divider()
 
@@ -210,4 +250,15 @@ if st.session_state.final_notes:
                         note.example
 
                     )
+    col1, col2 = st.columns([4,1])
+
+    with col2:
+
+        if st.button(
+            "🗑️ Clear"
+        ):
+
+            clear_session()
+
+            st.rerun()
 

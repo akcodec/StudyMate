@@ -1,0 +1,23 @@
+from langchain_huggingface import ( HuggingFaceEmbeddings)
+
+from langchain_community.vectorstores import (FAISS)
+
+
+def create_vector_store(chunks):
+
+    embeddings = HuggingFaceEmbeddings(
+             model_name="sentence-transformers/all-MiniLM-L6-v2"
+)
+
+    texts = [ chunk["chunk"] for chunk in chunks]
+
+    vector_store = FAISS.from_texts(texts,embedding=embeddings)
+
+    return vector_store
+
+
+def retrieve_chunks(vector_store,question,k=3):
+
+    docs = vector_store.similarity_search(question,k=k)
+
+    return docs

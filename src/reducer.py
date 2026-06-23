@@ -20,9 +20,6 @@ Explanation:
 Example:
 {note.example}
 
-Diagram:
-{note.diagram_suggestion}
-
 """
 
     return invoke_chain(

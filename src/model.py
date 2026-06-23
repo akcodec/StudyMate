@@ -14,13 +14,15 @@ class PageContent(BaseModel):
 
 class EnhancedChunk(BaseModel):
 
-    original_text: str
+    original_text: str=""
+
+    needs_explanation: bool = False
 
     additional_explanation: str = ""
 
     example: str = ""
 
-    diagram_suggestion: str = ""
+
 
 class FinalEnhancedNotes(BaseModel):
 
@@ -29,13 +31,5 @@ class FinalEnhancedNotes(BaseModel):
     detailed_notes: str = ""
 
     important_points: list[str] = Field(
-        default_factory=list
-    )
-
-    examples: list[str] = Field(
-        default_factory=list
-    )
-
-    diagram_suggestions: list[str] = Field(
         default_factory=list
     )

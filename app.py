@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 from src.pdf_loader import extract_text_from_pdf
@@ -6,8 +7,31 @@ from src.enhancer import enhance_chunk
 from src.reducer import combine_notes
 
 
+# -----------------------------
+# Session State
+# -----------------------------
+
+if "enhanced_notes" not in st.session_state:
+
+    st.session_state.enhanced_notes = None
+
+if "final_notes" not in st.session_state:
+
+    st.session_state.final_notes = None
+
+
+st.set_page_config(
+    page_title="StudyMate AI",
+    page_icon="📚",
+    layout="wide"
+)
+
 st.title(
-    "StudyMate AI"
+    "📚 StudyMate AI"
+)
+
+st.caption(
+    "Enhance notes only where extra explanation is required."
 )
 
 uploaded_file = st.file_uploader(
@@ -15,7 +39,11 @@ uploaded_file = st.file_uploader(
     type=["pdf"]
 )
 
-if uploaded_file:
+generate_button = st.button(
+    "Generate Notes"
+)
+
+if uploaded_file and generate_button:
 
     pages = extract_text_from_pdf(
         uploaded_file
@@ -25,7 +53,7 @@ if uploaded_file:
         pages
     )
 
-    # Testing ke liye abhi sirf pehle 2 chunks
+    # Testing ke liye
     chunks = chunks[:2]
 
     enhanced_notes = []
@@ -58,23 +86,57 @@ if uploaded_file:
 
         )
 
+    # Save in session state
+
+    st.session_state.enhanced_notes = (
+
+        enhanced_notes
+
+    )
+
+    st.session_state.final_notes = (
+
+        final_notes
+
+    )
+
+# -----------------------------
+# Display Results
+# -----------------------------
+
+if st.session_state.final_notes:
+
+    final_notes = (
+        st.session_state.final_notes
+    )
+
+    enhanced_notes = (
+        st.session_state.enhanced_notes
+    )
+
     st.success(
-        "Notes generated successfully."
-    )
-    st.write(type(final_notes))
-    st.write(final_notes)
-
-    st.write(
-        f"Total Pages: {len(pages)}"
+        "✅ Notes generated successfully."
     )
 
-    st.write(
-        f"Total Chunks Processed: {len(chunks)}"
-    )
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.metric(
+            "Total Pages",
+            "Processed"
+        )
+
+    with col2:
+
+        st.metric(
+            "Chunks Processed",
+            len(enhanced_notes)
+        )
 
     st.divider()
 
-    st.header(
+    st.subheader(
         "📚 Chapter Summary"
     )
 
@@ -84,7 +146,7 @@ if uploaded_file:
 
     )
 
-    st.header(
+    st.subheader(
         "📝 Detailed Notes"
     )
 
@@ -94,7 +156,7 @@ if uploaded_file:
 
     )
 
-    st.header(
+    st.subheader(
         "⭐ Important Points"
     )
 
@@ -110,34 +172,42 @@ if uploaded_file:
 
         )
 
-    st.header(
-        "💡 Examples"
+    st.divider()
+
+    st.subheader(
+        "🔍 Chunk Wise Explanations"
     )
 
-    for example in (
-
-        final_notes.examples
-
+    for idx, note in enumerate(
+            enhanced_notes,
+            start=1
     ):
 
-        st.info(
+        with st.expander(
 
-            example
+                f"Chunk {idx}"
 
-        )
+        ):
 
-    st.header(
-        "📈 Diagram Suggestions"
-    )
+            st.write(
 
-    for diagram in (
+                note.original_text
 
-        final_notes.diagram_suggestions
+            )
 
-    ):
+            if note.additional_explanation:
 
-        st.warning(
+                st.info(
 
-            diagram
+                    note.additional_explanation
 
-        )
+                )
+
+                if note.example:
+
+                    st.success(
+
+                        note.example
+
+                    )
+

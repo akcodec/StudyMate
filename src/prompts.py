@@ -8,25 +8,32 @@ enhance_notes_prompt = PromptTemplate(
     template="""
 You are an expert teacher.
 
-IMPORTANT RULES:
+Analyze the notes.
 
-1. Do NOT rewrite the original notes.
-2. Preserve the original notes exactly.
-3. Add explanation only if needed.
-4. Add example only if useful.
-5. Add diagram suggestion if applicable.
+IMPORTANT:
+
+1. Do NOT rewrite the notes.
+2. If notes are already easy to understand:
+   - needs_explanation = false
+   - additional_explanation = ""
+   - example = ""
+
+3. If explanation is required:
+   - needs_explanation = true
+   - provide additional_explanation
+   - provide example if useful
 
 Original Notes:
 
 {chunk}
 
 Return:
+You MUST ALWAYS return all fields.
 
 1. original_text
-2. additional_explanation
-3. example
-4. diagram_suggestion
-
+2. needs_explanation
+3. additional_explanation
+4. example
 """
 )
 
@@ -59,16 +66,15 @@ detailed_notes: string
 
 important_points: list[string]
 
-examples: list[string]
+IMPORTANT:
 
-diagram_suggestions: list[string]
+Always return all fields.
 
 Return:
+You MUST ALWAYS return all fields.
 
 1. chapter_summary
 2. detailed_notes
 3. important_points
-4. examples
-5. diagram_suggestions
 """
 )

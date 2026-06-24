@@ -62,11 +62,12 @@ def clear_session():
 
     st.session_state.chat_history = []
 
-def save_chat(question, answer):
+def save_chat(question, answer, pages):
 
     st.session_state.chat_history.append(
         {
             "question": question,
-            "answer": answer
+            "answer": answer,
+            "pages": pages
         }
     )

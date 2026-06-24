@@ -9,6 +9,8 @@ from src.session_manager import (initialize_session,save_notes,clear_session,sav
 from src.retriever import (create_vector_store,retrieve_chunks)
 from src.rag import answer_question
 from src.cache_manager import (generate_pdf_hash,cache_exists,save_cache,load_cache)
+from src.pdf_exporter import generate_pdf
+from src.docx_exporter import generate_docx
 
 # -----------------------------
 # Session State
@@ -206,7 +208,7 @@ if st.session_state.final_notes:
 
         st.metric(
             "Total Pages",
-            "Processed"
+            len(st.session_state.pages)
         )
 
     with col2:
@@ -269,7 +271,7 @@ if st.session_state.final_notes:
 
     if ask_button and question:
 
-        context = retrieve_chunks(
+        context,pages = retrieve_chunks(
 
             st.session_state.vector_store,
 
@@ -284,7 +286,16 @@ if st.session_state.final_notes:
 
         save_chat(
             question,
+            answer,
+            pages
+        )
+
+        st.info(
             answer
+        )
+
+        st.caption(
+            f"📄 Source Pages: {pages}"
         )
     if st.session_state.chat_history:
 
@@ -304,6 +315,10 @@ if st.session_state.final_notes:
 
             st.info(
                 chat["answer"]
+            )
+
+            st.caption(
+                f"📄 Source Pages: {chat['pages']}"
             )
     # -----------------------------
     # Download Notes
@@ -327,18 +342,48 @@ if st.session_state.final_notes:
 
         txt_content += f"\n• {point}"
    
+    st.divider()
 
-    st.download_button(
+    export_type = st.selectbox(
 
-        label="📥 Download Notes (.txt)",
+        "Choose Export Format",
 
-        data=txt_content,
+        [
 
-        file_name="studymate_notes.txt",
+            "TXT",
 
-        mime="text/plain"
+            "PDF",
+
+            "DOCX"
+
+        ]
 
     )
+    if export_type == "TXT":
+        st.download_button(
+            label="📥 Download TXT",
+            data=txt_content,
+            file_name="studymate_notes.txt",
+            mime="text/plain"
+        )
+    elif export_type == "PDF":
+        pdf_file = generate_pdf(
+            final_notes
+        )
+        st.download_button(
+            label="📥 Download PDF",
+            data=pdf_file,
+            file_name="studymate_notes.pdf",
+            mime="application/pdf"
+        )
+    elif export_type == "DOCX":
+        docx_file = generate_docx(final_notes)
+        st.download_button(
+            label="📥 Download DOCX",
+            data=docx_file,
+            file_name="studymate_notes.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
 
     st.divider()
 

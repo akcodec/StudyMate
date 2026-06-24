@@ -19,9 +19,14 @@ def initialize_session():
     if "final_notes" not in st.session_state:
 
         st.session_state.final_notes = None
+
     if "vector_store" not in st.session_state:
 
         st.session_state.vector_store = None
+
+    if "chat_history" not in st.session_state:
+
+        st.session_state.chat_history = []
 
 
 def save_notes(pages,chunks,enhanced_notes,final_notes,vector_store):
@@ -48,3 +53,14 @@ def clear_session():
     st.session_state.final_notes = None
 
     st.session_state.vector_store = None
+
+    st.session_state.chat_history = []
+
+def save_chat(question, answer):
+
+    st.session_state.chat_history.append(
+        {
+            "question": question,
+            "answer": answer
+        }
+    )

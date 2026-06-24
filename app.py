@@ -5,8 +5,9 @@ from src.pdf_loader import extract_text_from_pdf
 from src.chunking import create_chunks
 from src.enhancer import enhance_chunk
 from src.reducer import combine_notes
-from src.session_manager import (initialize_session,save_notes,clear_session)
-from src.retriever import create_vector_store
+from src.session_manager import (initialize_session,save_notes,clear_session,save_chat)
+from src.retriever import (create_vector_store,retrieve_chunks)
+from src.rag import answer_question
 
 # -----------------------------
 # Session State
@@ -87,9 +88,6 @@ if uploaded_file and generate_button:
         vector_store = create_vector_store(
             chunks
         )
-    st.write(
-    "✅ Vector Store Created Successfully"
-    )
 
     # Save in session state
 
@@ -178,6 +176,58 @@ if st.session_state.final_notes:
             point
 
         )
+    st.divider()
+
+    st.subheader(
+        "💬 Ask Questions"
+    )
+
+    question = st.text_input(
+        "Ask from your notes"
+    )
+
+    ask_button = st.button(
+        "Ask Question"
+    )
+
+    if ask_button and question:
+
+        context = retrieve_chunks(
+
+            st.session_state.vector_store,
+
+            question
+
+        )
+
+        answer = answer_question(
+             question,
+             context
+        )
+
+        save_chat(
+            question,
+            answer
+        )
+    if st.session_state.chat_history:
+
+        st.divider()
+
+        st.subheader(
+            "📜 Chat History"
+        )
+
+        for chat in reversed(
+                st.session_state.chat_history
+        ):
+
+            st.markdown(
+                f"**Q:** {chat['question']}"
+            )
+
+            st.info(
+                chat["answer"]
+            )
     # -----------------------------
     # Download Notes
     # -----------------------------
@@ -199,6 +249,7 @@ if st.session_state.final_notes:
     for point in final_notes.important_points:
 
         txt_content += f"\n• {point}"
+   
 
     st.download_button(
 

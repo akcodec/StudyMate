@@ -78,3 +78,38 @@ You MUST ALWAYS return all fields.
 3. important_points
 """
 )
+
+rag_prompt = PromptTemplate(
+
+    input_variables=[
+
+        "context",
+
+        "question"
+
+    ],
+
+    template="""
+You are a study assistant.
+
+Answer ONLY using the provided context.
+
+If answer is not available in context,
+say:
+
+"I could not find this information in the notes."
+
+Context:
+
+{context}
+
+Question:
+
+{question}
+
+Return:
+
+1. answer
+2. source_summary
+"""
+)

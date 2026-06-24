@@ -33,3 +33,8 @@ class FinalEnhancedNotes(BaseModel):
     important_points: list[str] = Field(
         default_factory=list
     )
+class RagAnswer(BaseModel):
+
+    answer: str = ""
+
+    source_summary: str = ""

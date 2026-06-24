@@ -20,4 +20,12 @@ def retrieve_chunks(vector_store,question,k=3):
 
     docs = vector_store.similarity_search(question,k=k)
 
-    return docs
+    context = ""
+
+    for doc in docs:
+
+        context += doc.page_content
+
+        context += "\n\n"
+
+    return context

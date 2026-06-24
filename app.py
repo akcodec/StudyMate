@@ -6,7 +6,7 @@ from src.chunking import create_chunks
 from src.enhancer import enhance_chunk
 from src.reducer import combine_notes
 from src.session_manager import (initialize_session,save_notes,clear_session,save_chat)
-from src.retriever import (create_vector_store,retrieve_chunks)
+from src.retriever import (create_vector_store,retrieve_chunks,save_vector_store,load_vector_store)
 from src.rag import answer_question
 from src.cache_manager import (generate_pdf_hash,cache_exists,save_cache,load_cache)
 from src.pdf_exporter import generate_pdf
@@ -56,6 +56,9 @@ if uploaded_file and generate_button:
         cached_data = load_cache(
             pdf_hash
         )
+        vector_store=load_vector_store(
+            pdf_hash
+        )
 
         save_notes(
 
@@ -67,7 +70,7 @@ if uploaded_file and generate_button:
 
             final_notes=cached_data["final_notes"],
 
-            vector_store=cached_data["vector_store"],
+            vector_store=vector_store,
 
             original_notes=cached_data["original_notes"]
 
@@ -130,6 +133,11 @@ if uploaded_file and generate_button:
 
         vector_store = create_vector_store(
             chunks
+        )
+
+        save_vector_store(
+            vector_store,
+            pdf_hash
         )
 
     # Save in session state

@@ -1,6 +1,6 @@
 from langchain_huggingface import ( HuggingFaceEmbeddings)
-
 from langchain_community.vectorstores import (FAISS)
+import os
 
 
 def create_vector_store(chunks):
@@ -53,3 +53,30 @@ def retrieve_chunks(vector_store,question,k=3):
             list(source_pages)
         )
     )
+def save_vector_store(vector_store,pdf_hash):
+
+    path = f"vector_db/{pdf_hash}"
+
+    os.makedirs("vector_db",exist_ok=True)
+
+    vector_store.save_local(path)
+
+
+def load_vector_store(pdf_hash):
+
+    embeddings = HuggingFaceEmbeddings(
+        model_name= "sentence-transformers/all-MiniLM-L6-v2"
+    )
+
+    path = f"vector_db/{pdf_hash}"
+
+    if not os.path.exists(path):
+        return None
+
+    vector_store = FAISS.load_local(
+        path,
+        embeddings,
+        allow_dangerous_deserialization=True
+    )
+
+    return vector_store

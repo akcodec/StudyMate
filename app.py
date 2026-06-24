@@ -8,6 +8,7 @@ from src.reducer import combine_notes
 from src.session_manager import (initialize_session,save_notes,clear_session,save_chat)
 from src.retriever import (create_vector_store,retrieve_chunks)
 from src.rag import answer_question
+from src.cache_manager import (generate_pdf_hash,cache_exists,save_cache,load_cache)
 
 # -----------------------------
 # Session State
@@ -40,10 +41,49 @@ generate_button = st.button(
 )
 
 if uploaded_file and generate_button:
+    pdf_hash = generate_pdf_hash(
+    uploaded_file
+)
+
+    if cache_exists(pdf_hash):
+
+        st.success(
+            "✅ Notes loaded from cache."
+        )
+
+        cached_data = load_cache(
+            pdf_hash
+        )
+
+        save_notes(
+
+            pages=cached_data["pages"],
+
+            chunks=cached_data["chunks"],
+
+            enhanced_notes=cached_data["enhanced_notes"],
+
+            final_notes=cached_data["final_notes"],
+
+            vector_store=cached_data["vector_store"],
+
+            original_notes=cached_data["original_notes"]
+
+        )
+
+        st.rerun()
 
     pages = extract_text_from_pdf(
         uploaded_file
     )
+
+    original_notes = ""
+
+    for page in pages:
+
+        original_notes += page.text
+
+        original_notes += "\n\n"
 
     chunks = create_chunks(
         pages
@@ -51,6 +91,7 @@ if uploaded_file and generate_button:
 
     # Testing ke liye
     chunks = chunks[:2]
+
 
     enhanced_notes = []
 
@@ -101,7 +142,30 @@ if uploaded_file and generate_button:
 
         final_notes=final_notes,
 
-        vector_store=vector_store
+        vector_store=vector_store,
+
+        original_notes=original_notes
+
+    )
+    save_cache(
+
+    pdf_hash,
+
+    {
+
+        "pages": pages,
+
+        "chunks": chunks,
+
+        "enhanced_notes": enhanced_notes,
+
+        "final_notes": final_notes,
+
+        "vector_store": vector_store,
+
+        "original_notes": original_notes
+
+    }
 
     )
 
@@ -122,6 +186,19 @@ if st.session_state.final_notes:
     st.success(
         "✅ Notes generated successfully."
     )
+
+    st.subheader(
+    "📄 Original Notes"
+)
+
+    st.text_area(
+        "Original Notes",
+        st.session_state.original_notes,
+        height=300,
+        disabled=True
+    )
+
+    st.divider()
 
     col1, col2 = st.columns(2)
 

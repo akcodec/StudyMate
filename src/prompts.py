@@ -68,6 +68,14 @@ important_points: list[string]
 
 IMPORTANT:
 
+Return only 5-10 most important points if content is that much otherwise only 2 to 3 points.
+
+Do NOT include every concept.
+
+Keep points concise.
+
+Maximum 1 sentence per point.
+
 Always return all fields.
 
 Return:

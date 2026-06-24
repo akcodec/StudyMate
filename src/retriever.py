@@ -10,8 +10,15 @@ def create_vector_store(chunks):
 )
 
     texts = [ chunk["chunk"] for chunk in chunks]
+    metadatas = [
+    {
+        "page_number":
+        chunk["page_number"]
+    }
+    for chunk in chunks
+    ]
 
-    vector_store = FAISS.from_texts(texts,embedding=embeddings)
+    vector_store = FAISS.from_texts(texts,embedding=embeddings,metadatas=metadatas)
 
     return vector_store
 
@@ -24,8 +31,16 @@ def retrieve_chunks(vector_store,question,k=3):
 
     for doc in docs:
 
-        context += doc.page_content
+        page = doc.metadata[
+            "page_number"
+        ]
+
+        context += (
+            f"[Page {page}]\n"
+        )
+
+        context += (
+            doc.page_content
+        )
 
         context += "\n\n"
-
-    return context
